@@ -1,0 +1,41 @@
+id: groq
+name: Groq Cloud
+adapter: openai_compat
+base_url: https://api.groq.com/openai/v1
+auth_header: Authorization
+env_key: GROQ_API_KEY
+enabled: true
+max_concurrency: 12
+timeout_ms: 30000
+models_endpoint: /models
+models:
+  - id: llama-3.3-70b-versatile
+    modality: chat
+    context_window: 131072
+    input_cost_per_1m: 0.59
+    output_cost_per_1m: 0.79
+    capabilities:
+      streaming: true
+      tools: true
+      vision: false
+      json_mode: true
+  - id: llama-3.1-8b-instant
+    modality: chat
+    context_window: 131072
+    input_cost_per_1m: 0.05
+    output_cost_per_1m: 0.08
+    capabilities:
+      streaming: true
+      tools: true
+      vision: false
+      json_mode: true
+  - id: whisper-large-v3-turbo
+    modality: stt
+    context_window: 0
+    input_cost_per_1m: 0.04
+    output_cost_per_1m: 0.00
+    capabilities:
+      streaming: false
+      tools: false
+      vision: false
+      json_mode: false

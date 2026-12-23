@@ -1,0 +1,44 @@
+id: openrouter
+name: OpenRouter
+adapter: openai_compat
+base_url: https://openrouter.ai/api/v1
+auth_header: Authorization
+env_key: OPENROUTER_API_KEY
+enabled: true
+max_concurrency: 16
+timeout_ms: 45000
+models_endpoint: /models
+headers:
+  HTTP-Referer: https://fastrouter.local
+  X-Title: FastRouter
+models:
+  - id: openai/gpt-4o-mini
+    modality: chat
+    context_window: 128000
+    input_cost_per_1m: 0.15
+    output_cost_per_1m: 0.60
+    capabilities:
+      streaming: true
+      tools: true
+      vision: true
+      json_mode: true
+  - id: deepseek/deepseek-chat-v3-0324
+    modality: chat
+    context_window: 163840
+    input_cost_per_1m: 0.27
+    output_cost_per_1m: 1.10
+    capabilities:
+      streaming: true
+      tools: true
+      vision: false
+      json_mode: true
+  - id: openai/text-embedding-3-small
+    modality: embeddings
+    context_window: 8192
+    input_cost_per_1m: 0.02
+    output_cost_per_1m: 0.00
+    capabilities:
+      streaming: false
+      tools: false
+      vision: false
+      json_mode: false

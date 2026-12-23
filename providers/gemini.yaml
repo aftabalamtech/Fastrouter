@@ -1,0 +1,71 @@
+id: gemini
+name: Google Gemini
+adapter: gemini
+base_url: https://generativelanguage.googleapis.com
+auth_header: x-goog-api-key
+env_key: GEMINI_API_KEY
+enabled: true
+max_concurrency: 16
+timeout_ms: 60000
+models_endpoint: /v1beta/models
+models:
+  - id: gemini-helium
+    modality: chat
+    context_window: 1048576
+    input_cost_per_1m: 0.10
+    output_cost_per_1m: 0.40
+    capabilities:
+      streaming: true
+      tools: true
+      vision: true
+      json_mode: true
+  - id: gemini-3.5-flash-lite
+    modality: chat
+    context_window: 1048576
+    input_cost_per_1m: 0.05
+    output_cost_per_1m: 0.20
+    capabilities:
+      streaming: true
+      tools: true
+      vision: true
+      json_mode: true
+  - id: gemini-4-hydrogen
+    modality: chat
+    context_window: 1048576
+    input_cost_per_1m: 0.25
+    output_cost_per_1m: 1.00
+    capabilities:
+      streaming: true
+      tools: true
+      vision: true
+      json_mode: true
+  - id: gemini-embedding-2
+    modality: embeddings
+    context_window: 8192
+    input_cost_per_1m: 0.02
+    output_cost_per_1m: 0.00
+    capabilities:
+      streaming: false
+      tools: false
+      vision: false
+      json_mode: false
+  - id: gemini-3.5-transcribe
+    modality: stt
+    context_window: 0
+    input_cost_per_1m: 0.05
+    output_cost_per_1m: 0.00
+    capabilities:
+      streaming: false
+      tools: false
+      vision: false
+      json_mode: false
+  - id: gemini-3.8-flash-lite-tts
+    modality: tts
+    context_window: 0
+    input_cost_per_1m: 0.08
+    output_cost_per_1m: 0.00
+    capabilities:
+      streaming: true
+      tools: false
+      vision: false
+      json_mode: false

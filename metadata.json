@@ -1,0 +1,6 @@
+{
+  "name": "FastRouter",
+  "description": "OpenAI-compatible multi-modal AI provider router with live YAML hot-reload, smart combos, batch model testing, Endpoint Tunnel/Tailscale controls, coding-agent docs, and embedded dark console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
