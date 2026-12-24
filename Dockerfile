@@ -1,37 +1,36 @@
-# syntax=docker/dockerfile:1
-
-FROM node:22-alpine AS builder
-WORKDIR /app
-
-COPY package.json bun.lock* package-lock.json* ./
+FROM node:22-alpine AS ui-builder
+WORKDIR /app/ui
+COPY ui/package.json ./
 RUN npm install --no-audit --no-fund
-
-COPY index.html tsconfig.json vite.config.ts ./
-COPY public/ ./public/
-COPY src/ ./src/
+COPY ui/ ./
 RUN npm run build
 
-FROM node:22-alpine AS runtime
-RUN addgroup -S fastrouter && adduser -S fastrouter -G fastrouter
+FROM rust:1-slim-bookworm AS rust-builder
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends pkg-config libssl-dev ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY Cargo.toml ./
+COPY src ./src
+COPY --from=ui-builder /app/ui/dist ./ui/dist
+RUN cargo build --release --locked 2>/dev/null || cargo build --release
 
-ENV NODE_ENV=production \
-    PORT=3000
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --create-home --home-dir /app --shell /usr/sbin/nologin fastrouter
 
-COPY package.json bun.lock* package-lock.json* ./
-RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
+WORKDIR /app
+COPY --from=rust-builder /app/target/release/fastrouter /usr/local/bin/fastrouter
+COPY --chown=fastrouter:fastrouter providers ./providers
+RUN mkdir -p /app/data && chown -R fastrouter:fastrouter /app/data
 
-COPY --from=builder /app/dist ./dist
-COPY server.ts ./
-COPY server/ ./server/
-COPY providers/ ./providers/
-
-RUN mkdir -p /app/data && chown -R fastrouter:fastrouter /app
 USER fastrouter
+ENV PORT=8080
+ENV PROVIDERS_DIR=/app/providers
+ENV DATABASE_URL=sqlite:///app/data/fastrouter.db?mode=rwc
+EXPOSE 8080
 
-EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -fsS "http://127.0.0.1:${PORT}/health" || exit 1
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD node -e "const p=process.env.PORT||3000;fetch('http://127.0.0.1:'+p+'/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
-
-CMD ["node", "server.ts"]
+ENTRYPOINT ["/usr/local/bin/fastrouter"]

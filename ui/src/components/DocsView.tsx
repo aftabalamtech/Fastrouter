@@ -227,7 +227,9 @@ Model:    fast-chat (or any provider/model listed by GET ${baseUrl}/models)`,
                 ["POST", "/v1/chat/completions", "Chat, SSE streaming, tool calling, vision, JSON mode, and combo routing."],
                 ["POST", "/v1/embeddings", "Generate vector embeddings via Gemini or OpenAI-compatible providers."],
                 ["POST", "/v1/images/generations", "Proxy image generation to configured OpenAI-compatible providers."],
-                ["POST", "/v1/audio/speech", "Text-to-speech audio synthesis (WAV via Gemini or streamed MP3 proxy)."],
+                ["POST", "/v1/videos/generations", "Submit asynchronous video generation jobs to compatible providers."],
+                ["GET", "/v1/videos/:job_id", "Poll status and output metadata for a submitted video job."],
+                ["POST", "/v1/audio/speech", "Text-to-speech audio synthesis (WAV via Gemini or zero-copy streamed MP3)."],
                 ["POST", "/v1/audio/transcriptions", "Multipart audio file upload for speech-to-text transcription."],
                 ["GET", "/health", "Lightweight container health check returning 200 OK JSON."],
               ].map(([method, path, desc]) => (
@@ -256,7 +258,9 @@ Model:    fast-chat (or any provider/model listed by GET ${baseUrl}/models)`,
             </thead>
             <tbody className="divide-y divide-[#27272A]">
               {[
-                ["PORT", "3000", "Listening port on 0.0.0.0 (automatically provided by Render / Fly / Railway)."],
+                ["PORT", "8080", "Listening port on 0.0.0.0 (automatically provided by Render / Fly / Railway)."],
+                ["DATABASE_URL", "sqlite://data/fastrouter.db?mode=rwc", "SQLite (WAL mode) default or PostgreSQL connection string."],
+                ["PROVIDERS_DIR", "./providers", "Directory watched live for declarative provider *.yaml definitions."],
                 ["ADMIN_PASSWORD", "unset", "Optional password protecting /admin/* routes via Bearer session tokens."],
                 ["PUBLIC_BASE_URL", "auto", "Explicit public URL (e.g. https://fastrouter.onrender.com/v1) displayed on Endpoint & Docs."],
                 ["GEMINI_API_KEY", "secret", "Server-side Gemini credential for chat, embeddings, TTS, and STT."],
@@ -284,11 +288,11 @@ Model:    fast-chat (or any provider/model listed by GET ${baseUrl}/models)`,
         </p>
         {renderCode(
           `# Cloudflare Quick Tunnel (no account required)
-cloudflared tunnel --url http://localhost:3000
+cloudflared tunnel --url http://127.0.0.1:8080
 
 # Tailscale Funnel (private HTTPS with public ingress)
 tailscale up
-tailscale funnel --bg 3000`,
+tailscale funnel 8080`,
           "tunnel-guide",
           "bash · expose local FastRouter publicly"
         )}

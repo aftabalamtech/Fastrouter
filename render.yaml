@@ -4,11 +4,14 @@ services:
     runtime: docker
     plan: free
     healthCheckPath: /health
+    autoDeploy: true
     envVars:
-      - key: NODE_ENV
-        value: production
-      - key: ALLOW_PRIVATE_UPSTREAMS
-        value: "false"
+      - key: PORT
+        value: "8080"
+      - key: DATABASE_URL
+        value: sqlite:///app/data/fastrouter.db?mode=rwc
+      - key: PROVIDERS_DIR
+        value: /app/providers
       - key: ADMIN_PASSWORD
         sync: false
       - key: PUBLIC_BASE_URL
@@ -21,3 +24,5 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: ALLOW_PRIVATE_UPSTREAMS
+        value: "false"

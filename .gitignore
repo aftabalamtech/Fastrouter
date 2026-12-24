@@ -1,6 +1,9 @@
+target/
 node_modules/
-build/
+ui/node_modules/
+ui/dist/
 dist/
+data/
 coverage/
 .DS_Store
 *.log
